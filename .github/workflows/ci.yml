@@ -13,6 +13,8 @@ jobs:
   backend:
     name: Backend tests
     runs-on: ubuntu-latest
+    env:
+      HF_MODEL_REPO: abhishek-3740/SmartAMR
     defaults:
       run:
         working-directory: backend
@@ -29,6 +31,25 @@ jobs:
 
       - name: Install backend dependencies
         run: python -m pip install --upgrade pip && python -m pip install -r requirements-dev.txt
+
+      - name: Restore model artifact
+        id: model-cache
+        uses: actions/cache@v4
+        with:
+          path: backend/model.pkl
+          key: smartamr-model-hf-v1
+
+      - name: Download model from Hugging Face
+        if: steps.model-cache.outputs.cache-hit != 'true'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: >-
+          python -c "from huggingface_hub import HfApi, hf_hub_download; import os; import shutil;
+          files=HfApi().list_repo_files(os.environ['HF_MODEL_REPO'], repo_type='model', token=os.environ.get('HF_TOKEN') or None);
+          filename='model.pkl' if 'model.pkl' in files else next((f for f in files if f.lower().endswith('.pkl')), None);
+          assert filename, 'No .pkl model artifact found in the Hugging Face repository';
+          shutil.copyfile(hf_hub_download(repo_id=os.environ['HF_MODEL_REPO'], filename=filename,
+          token=os.environ.get('HF_TOKEN') or None), 'model.pkl')"
 
       - name: Run backend tests
         run: python -m pytest -v

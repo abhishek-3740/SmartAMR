@@ -167,4 +167,6 @@ GitHub Actions CI is defined in [`.github/workflows/ci.yml`](../.github/workflow
 1. Backend dependencies and the complete `pytest` suite on Python 3.12.
 2. Frontend dependencies, linting, TypeScript checks, Vitest tests, and the production build on Node 22.
 
+The backend workflow downloads the model from the `abhishek-3740/SmartAMR` Hugging Face repository. It accepts either a root-level `model.pkl` or the first `.pkl` artifact found there. If the repository is private, add an `HF_TOKEN` Actions secret; public repositories need no token.
+
 Deployment is intentionally handled by the hosting integrations: Render uses `render.yaml` with `autoDeploy: true`, and Vercel can be connected to the `frontend` root directory. Configure the production environment variables and secrets in Render/Vercel, then use `/health` and `/ready` after each deployment. No deployment credentials are stored in GitHub Actions.
