@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "built_at": "2026-12-17T18:26:14.426787+00:00",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_normalized": true,
+  "chunk_size": 800,
+  "chunk_overlap": 100,
+  "chunk_count": 6483,
+  "document_count": 3,
+  "sources": [
+    {
+      "provenance_id": "file:aro_index.tsv",
+      "title": "CARD — Comprehensive Antibiotic Resistance Database (aro_index.tsv)",
+      "source": "CARD, McMaster University",
+      "source_type": "card",
+      "url": "https://card.mcmaster.ca/latest/data",
+      "publication": "CARD database",
+      "version": "CARD latest release retrieved 2026-12-17",
+      "ingested_at": "2026-12-17T18:14:46.090569+00:00",
+      "license_note": "CARD data is made available by McMaster University for academic/non-commercial use with attribution; verify license terms before redistribution.",
+      "chunk_count": 6463,
+      "categories": [
+        "mechanism"
+      ]
+    },
+    {
+      "provenance_id": "file:eucast_clinical_breakpoints.html",
+      "title": "EUCAST — Clinical Breakpoint Tables (overview page)",
+      "source": "EUCAST (European Committee on Antimicrobial Susceptibility Testing)",
+      "source_type": "html",
+      "url": "https://www.eucast.org/clinical_breakpoints",
+      "publication": "EUCAST Clinical Breakpoint Tables web page",
+      "version": "Web page retrieved 2026-12-17",
+      "ingested_at": "2026-12-17T18:14:46.090569+00:00",
+      "license_note": "Only the public overview page is fetched. EUCAST breakpoint tables/PDFs have usage restrictions; supply locally obtained copies via raw_docs with provenance metadata if permitted.",
+      "chunk_count": 3,
+      "categories": [
+        "guideline"
+      ]
+    },
+    {
+      "provenance_id": "file:who_amr_fact_sheet.html",
+      "title": "Antimicrobial resistance — WHO Fact sheet",
+      "source": "World Health Organization (WHO)",
+      "source_type": "html",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance",
+      "publication": "WHO Fact sheet",
+      "version": "Web page retrieved 2026-12-17",
+      "ingested_at": "2026-12-17T18:14:46.090569+00:00",
+      "license_note": "WHO content is subject to WHO terms of use; verify reuse permissions before redistribution.",
+      "chunk_count": 17,
+      "categories": [
+        "guideline"
+      ]
+    }
+  ],
+  "dataset_validation": []
+}

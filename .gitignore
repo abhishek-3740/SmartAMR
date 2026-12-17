@@ -1,0 +1,133 @@
+# ---------------------------------------------------------------------------
+# SmartAMR .gitignore
+# ---------------------------------------------------------------------------
+# Keep tracked: source code, deployment configs, frontend .env.* templates,
+# and the validated FAISS index (backend/data/faiss_amr_index/).
+# Never commit: real .env files, API keys, passwords, backend/model.pkl,
+# raw source documents, or local datasets.
+
+# --- Environment files and secrets ---
+.env
+.env.*
+!.env.example
+# Safe, non-secret frontend build config tracked on purpose.
+!frontend/.env.development
+!frontend/.env.production
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.pypirc
+.npmrc
+
+# --- ML model artifact (too large for GitHub; provision via MODEL_PATH/MODEL_URL) ---
+backend/model.pkl
+backend/model.pkl.*
+
+# --- Local RAG source documents and clinical datasets (may be large/sensitive) ---
+backend/data/raw_docs/
+backend/data/*.csv
+backend/data/*.tsv
+*.tsv
+*.db
+*.sqlite
+*.sqlite3
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+*.manifest
+*.spec
+pip-log.txt
+pip-delete-this-directory.txt
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.pytest_cache/
+.mypy_cache/
+.dmypy.json
+.ruff_cache/
+.pyre/
+.pytype/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+nosetests.xml
+*.cover
+*.py.cover
+instance/
+.webassets-cache
+.ipynb_checkpoints/
+profile_default/
+ipython_config.py
+cython_debug/
+celerybeat-schedule
+celerybeat.pid
+*.sage.py
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+pdm-python
+.pdm-build/
+.pixi/
+__pypackages__/
+docs/_build/
+
+# --- Node / frontend ---
+node_modules/
+frontend/dist/
+frontend/dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+logs/
+*.log
+
+# --- Editors and OS files ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+.cursorignore
+.cursorindexingignore

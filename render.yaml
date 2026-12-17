@@ -1,0 +1,66 @@
+# Render Blueprint for the SmartAMR backend (Python 3.12.7).
+# Frontend is deployed separately (for example on Vercel) with VITE_API_URL
+# set to this backend's public HTTPS URL. Set FRONTEND_URL below to the
+# deployed frontend origin(s); no deployment URLs or secrets are hardcoded.
+services:
+  - type: web
+    name: smartamr-backend
+    runtime: python
+    region: ohio
+    # Standard (2 GB) is recommended: torch + sentence-transformers + the
+    # 277 MB model artifact do not fit reliably in a 512 MB instance.
+    plan: standard
+    rootDir: backend
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1"
+    healthCheckPath: /health
+    autoDeploy: true
+    disk:
+      name: smartamr-data
+      mountPath: /var/data
+      sizeGB: 5
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false # Set to the deployed frontend origin(s), comma-separated
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "60"
+      # Database: set these in the Render dashboard / blueprint prompts.
+      - key: MYSQL_HOST
+        sync: false
+      - key: MYSQL_PORT
+        value: "3306"
+      - key: MYSQL_USER
+        sync: false
+      - key: MYSQL_PASSWORD
+        sync: false
+      - key: MYSQL_DATABASE
+        sync: false
+      # LLM providers (all optional individually; at least one is needed for
+      # /ready and chat when LLM_ENABLED=true).
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: HUGGINGFACEHUB_API_TOKEN
+        sync: false
+      - key: LLM_PROVIDER_ORDER
+        value: groq,google,openrouter
+      - key: LLM_ENABLED
+        value: "true"
+      - key: RAG_ENABLED
+        value: "true"
+      # Persist the downloaded model and Hugging Face cache on the Render disk.
+      - key: MODEL_PATH
+        value: /var/data/model.pkl
+      - key: HF_HOME
+        value: /var/data/huggingface
+      - key: EMBEDDING_MODEL
+        value: sentence-transformers/all-MiniLM-L6-v2

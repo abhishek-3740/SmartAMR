@@ -1,0 +1,21 @@
+# Never bake local secrets into the image.
+.env
+.env.*
+!.env.example
+
+# Local artifacts/caches (model is downloaded at runtime or mounted).
+model.pkl
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.db
+*.sqlite
+
+# Not needed in the runtime image.
+tests/
+Dockerfile
+.dockerignore
+data/raw_docs/
+data/*.csv

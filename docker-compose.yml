@@ -1,0 +1,108 @@
+# SmartAMR local development stack.
+#
+# Required secrets (set in your shell or an untracked root .env file):
+#   MYSQL_ROOT_PASSWORD, MYSQL_PASSWORD, SECRET_KEY
+# Optional LLM keys: GROQ_API_KEY, GOOGLE_API_KEY, OPENROUTER_API_KEY
+# Browser-facing API URL (build-time for Vite):
+#   VITE_API_URL=http://localhost:8000 (default below)
+#
+# Usage:
+#   docker compose up --build
+#
+# Local vs production:
+# - Compose runs MySQL 8 locally with named volumes for data, model downloads
+#   and Hugging Face cache, and exposes the frontend on localhost.
+# - Production uses managed MySQL/DATABASE_URL, HTTPS frontend origin(s) in
+#   FRONTEND_URL, platform-managed secrets, and persistent model/cache storage
+#   (see render.yaml). No credentials or deployment URLs are hardcoded here.
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: smartamr-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-smartamr}
+      MYSQL_USER: ${MYSQL_USER:-smartamr}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+    ports:
+      - "${MYSQL_HOST_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent",
+        ]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - smartamr
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: smartamr-backend
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    environment:
+      MYSQL_USER: ${MYSQL_USER:-smartamr}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-smartamr}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY}
+      ALGORITHM: ${ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173,http://127.0.0.1:5173}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GOOGLE_AI_KEY: ${GOOGLE_AI_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      HUGGINGFACEHUB_API_TOKEN: ${HUGGINGFACEHUB_API_TOKEN:-}
+      LLM_PROVIDER_ORDER: ${LLM_PROVIDER_ORDER:-}
+      LLM_ENABLED: ${LLM_ENABLED:-true}
+      RAG_ENABLED: ${RAG_ENABLED:-true}
+      MODEL_PATH: ${MODEL_PATH:-/models/model.pkl}
+      MODEL_URL: ${MODEL_URL:-https://drive.google.com/uc?id=1tLgDcskXXGJb6D02gyOZmIfb3uOHoRi5}
+      HF_HOME: /cache/huggingface
+    volumes:
+      - model_data:/models
+      - hf_cache:/cache/huggingface
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - smartamr
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+        VITE_API_TIMEOUT: ${VITE_API_TIMEOUT:-30000}
+    container_name: smartamr-frontend
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    depends_on:
+      backend:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - smartamr
+
+volumes:
+  mysql_data:
+  model_data:
+  hf_cache:
+
+networks:
+  smartamr:
+    driver: bridge
