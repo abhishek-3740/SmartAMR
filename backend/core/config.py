@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     MYSQL_HOST: str = "localhost"
     MYSQL_PORT: int = 3306
     MYSQL_DATABASE: str = ""
+    MYSQL_SSL_CA: Optional[str] = None
 
     # JWT Auth
     SECRET_KEY: str
