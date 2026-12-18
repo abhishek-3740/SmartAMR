@@ -66,6 +66,18 @@ Notes:
 - Keep `--workers 1`: multiple workers multiply memory usage and each loads its own model/embeddings.
 - Ensure the Render service/plan's request timeout is sufficient for RAG/LLM calls (frontend waits up to 180 s for prediction/chat requests).
 
+## 1a. Free alternative: Hugging Face Spaces (Docker)
+
+Free CPU Basic Spaces provide 2 vCPU / 16 GB RAM, enough for the ML model, SHAP, and RAG without the Render free-tier 512 MB OOM. The Space image is defined in `deploy/huggingface-space/` and bakes the model + embedding model into the image at build time; TiDB remains the external database.
+
+1. Create a public Docker Space (for example `abhishek-3740/smartamr-backend`) at huggingface.co/new-space, or let the deploy workflow create it.
+2. In the Space **Settings → Variables and secrets**, add `SECRET_KEY`, `MYSQL_HOST`, `MYSQL_PORT=4000`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`, `FRONTEND_URL`, and the LLM/API keys. Leave `MYSQL_SSL_CA` unset.
+3. Create a Hugging Face access token with **Write** permission. In GitHub: **Settings → Secrets and variables → Actions**, add secret `HF_TOKEN` and repository variable `HF_SPACE_ID` (for example `abhishek-3740/smartamr-backend`).
+4. Push to `main`. After CI passes, `.github/workflows/deploy-hf-space.yml` uploads `backend/` + the Space Dockerfile/README to the Space, which rebuilds and restarts automatically.
+5. The backend public URL is `https://<owner>-<space-name>.hf.space`. Set `VITE_API_URL` to that URL in Vercel and `FRONTEND_URL` in Space settings to the Vercel origin.
+
+Free Spaces are public and sleep after inactivity; wake the Space by opening `/health` before using the frontend after idle periods.
+
 ## 2. Vercel frontend (`frontend/vercel.json`)
 
 When importing the repository into Vercel:
