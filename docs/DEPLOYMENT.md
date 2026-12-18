@@ -38,7 +38,7 @@ Defined settings:
 - Start command: `uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1` (single worker because the ML model and embedding model are loaded in-process)
 - Health check path: `/health`
 - Persistent disk: `smartamr-data`, mounted at `/var/data`, 5 GB
-- Auto-deploy: `true`
+- Auto-deploy: `false` — deployment is triggered by the GitHub Actions `deploy-backend` job via a Render deploy hook after CI passes (set the `RENDER_DEPLOY_HOOK_URL` GitHub repository secret from Render → Service → Settings → Deploy Hook). Set to `true` to use Render's native push auto-deploy instead.
 
 Environment variables in the blueprint:
 
@@ -49,7 +49,8 @@ Environment variables in the blueprint:
 | `FRONTEND_URL` | Set manually (`sync: false`) to deployed HTTPS frontend origin(s), comma-separated |
 | `ALGORITHM` | `HS256` |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `60` |
-| `MYSQL_HOST`, `MYSQL_PORT` (`3306`), `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE` | Set manually (`sync: false`) from your managed MySQL instance |
+| `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE` | Set manually (`sync: false`) from your managed MySQL or TiDB Cloud instance (TiDB Cloud uses port `4000`) |
+| `MYSQL_SSL_CA` | Optional (`sync: false`); TiDB Cloud hosts auto-use the `certifi` CA bundle for required TLS |
 | `GROQ_API_KEY`, `GOOGLE_API_KEY`, `OPENROUTER_API_KEY`, `HUGGINGFACEHUB_API_TOKEN` | Optional/manual (`sync: false`) |
 | `LLM_PROVIDER_ORDER` | `groq,google,openrouter` |
 | `LLM_ENABLED` | `true` |
@@ -160,13 +161,21 @@ Verification status: `docker compose config --quiet` passed with dummy environme
 - [ ] Frontend can sign up, predict, view explanations, refresh history, and chat against the deployed backend
 - [ ] CORS preflight succeeds for the deployed frontend origin
 
-## 7. CI/CD status
+## 7. CI/CD pipeline and Render deployment
 
 GitHub Actions CI is defined in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). It runs on pushes to `main`/`master`, pull requests, and manual dispatches, and validates:
 
 1. Backend dependencies and the complete `pytest` suite on Python 3.12.
 2. Frontend dependencies, linting, TypeScript checks, Vitest tests, and the production build on Node 22.
+3. On pushes to `main`, the `deploy-backend` job triggers the Render deploy hook after both test jobs pass.
 
-The backend workflow downloads the model from the `abhishek-3740/SmartAMR` Hugging Face repository. It accepts either a root-level `model.pkl` or the first `.pkl` artifact found there. If the repository is private, add an `HF_TOKEN` Actions secret; public repositories need no token.
+Render deployment steps:
 
-Deployment is intentionally handled by the hosting integrations: Render uses `render.yaml` with `autoDeploy: true`, and Vercel can be connected to the `frontend` root directory. Configure the production environment variables and secrets in Render/Vercel, then use `/health` and `/ready` after each deployment. No deployment credentials are stored in GitHub Actions.
+1. Push the repository (including `render.yaml` and the deploy job in `ci.yml`) to GitHub `main`.
+2. In Render: **New → Blueprint**, connect the GitHub repository, and apply `render.yaml`.
+3. Fill in the prompted `sync: false` environment variables (`FRONTEND_URL`, `MYSQL_HOST`, `MYSQL_PORT=4000` for TiDB Cloud, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`, and the LLM keys). Leave `MYSQL_SSL_CA` empty for TiDB Cloud.
+4. Wait for the first deploy; `/health` should return 200 immediately, while `/ready` returns 200 after the model finishes downloading and loading into `/var/data/model.pkl`. Check Render logs for `[STARTUP]` messages.
+5. In Render: **Service → Settings → Deploy Hook**, copy the deploy hook URL, then add it to GitHub: **Repository → Settings → Secrets and variables → Actions → New repository secret** named `RENDER_DEPLOY_HOOK_URL`.
+6. From then on, every push to `main` runs CI and triggers a Render deploy only if all checks pass. The `deploy-backend` job safely skips if the secret is not configured yet.
+
+The backend workflow downloads the model from the `abhishek-3740/SmartAMR` Hugging Face repository for CI. It accepts either a root-level `model.pkl` or the first `.pkl` artifact found there. If the repository is private, add an `HF_TOKEN` Actions secret; public repositories need no token.

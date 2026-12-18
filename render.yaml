@@ -14,7 +14,11 @@ services:
     buildCommand: "pip install -r requirements.txt"
     startCommand: "uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1"
     healthCheckPath: /health
-    autoDeploy: true
+    # CD is triggered by the GitHub Actions deploy-backend job (ci.yml) through
+    # the Render deploy hook once backend + frontend checks pass on main.
+    # Add RENDER_DEPLOY_HOOK_URL as a GitHub Actions repository secret.
+    # (Set this to true instead if you prefer Render's native auto-deploy.)
+    autoDeploy: false
     disk:
       name: smartamr-data
       mountPath: /var/data
@@ -34,13 +38,15 @@ services:
       - key: MYSQL_HOST
         sync: false
       - key: MYSQL_PORT
-        value: "3306"
+        sync: false # 3306 for MySQL, 4000 for TiDB Cloud
       - key: MYSQL_USER
         sync: false
       - key: MYSQL_PASSWORD
         sync: false
       - key: MYSQL_DATABASE
         sync: false
+      - key: MYSQL_SSL_CA
+        sync: false # Optional; TiDB Cloud automatically uses certifi's CA bundle
       # LLM providers (all optional individually; at least one is needed for
       # /ready and chat when LLM_ENABLED=true).
       - key: GROQ_API_KEY

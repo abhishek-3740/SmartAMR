@@ -197,7 +197,8 @@ Useful options: `--raw-docs`, `--index-dir`, repeatable `--dataset <file>` (requ
 |---|---|
 | `FRONTEND_URL` | `http://localhost:5173,http://127.0.0.1:5173` — comma-separated CORS origins |
 | `DATABASE_URL` | Optional full SQLAlchemy URL; takes precedence over `MYSQL_*` |
-| `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE` | Used when `DATABASE_URL` is empty |
+| `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE` | Used when `DATABASE_URL` is empty. TiDB Cloud uses port `4000`. |
+| `MYSQL_SSL_CA` | Optional CA bundle path (`certifi` accepted); TiDB Cloud hosts auto-use `certifi`'s CA for TLS. |
 | `SECRET_KEY` | **Required**; long random JWT signing secret |
 | `ALGORITHM` | `HS256` |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `60` |
