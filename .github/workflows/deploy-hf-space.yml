@@ -57,16 +57,11 @@ jobs:
 
           req = Path("space_build/requirements.txt")
           lines = req.read_text().splitlines()
+          # Relax the starlette pin so gradio 6.20.0 resolves cleanly; keep
+          # torch==2.11.0 untouched because ZeroGPU validates that exact version.
           lines = [line for line in lines if not line.startswith("starlette==")]
-          updated = []
-          for line in lines:
-              if line == "torch==2.11.0":
-                  updated.append("torch==2.11.0+cpu")
-              else:
-                  updated.append(line)
-          header = ["--extra-index-url https://download.pytorch.org/whl/cpu"]
           footer = ["gradio==6.20.0"]
-          req.write_text("\n".join(header + updated + footer) + "\n")
+          req.write_text("\n".join(lines + footer) + "\n")
           PY
           python - <<'PY'
           import os
