@@ -17,6 +17,17 @@ _model_path = hf_hub_download(repo_id=MODEL_REPO, filename="model.pkl")
 os.environ.setdefault("MODEL_PATH", _model_path)
 os.environ.setdefault("MODEL_URL", "")
 
+try:
+    import spaces
+
+    @spaces.GPU
+    def _gpu_ready() -> str:
+        """Tiny ZeroGPU marker so ZeroGPU hardware accepts app startup."""
+        return "ok"
+
+except ImportError:  # CPU-only Gradio/Static runtimes do not ship `spaces`.
+    spaces = None
+
 import gradio as gr  # noqa: E402
 import uvicorn  # noqa: E402
 

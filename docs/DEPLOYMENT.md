@@ -68,7 +68,7 @@ Notes:
 
 ## 1a. Free alternative: Hugging Face Spaces (Gradio SDK)
 
-Free Spaces using the **Gradio** SDK (use that SDK when creating the Space) provide 2 vCPU / 16 GB RAM, enough for the ML model, SHAP, and RAG without the Render free-tier 512 MB OOM. The Space entrypoint is `deploy/huggingface-space/app.py`: it mounts a minimal Gradio page at `/gradio` and serves the full FastAPI API at the root paths. TiDB remains the external database.
+Free Spaces using the **Gradio** SDK (use that SDK when creating the Space) provide 2 vCPU / 16 GB RAM, enough for the ML model, SHAP, and RAG without the Render free-tier 512 MB OOM. The Space entrypoint is `deploy/huggingface-space/app.py`: it mounts a minimal Gradio page at `/gradio`, includes a `@spaces.GPU` marker for ZeroGPU hardware, and serves the full FastAPI API at the root paths. TiDB remains the external database.
 
 1. Create a public **Gradio** Space (for example `abhishek-3740/smartamr-backend`) at huggingface.co/new-space, or let the deploy workflow create it.
 2. In the Space **Settings → Variables and secrets**, add `SECRET_KEY`, `MYSQL_HOST`, `MYSQL_PORT=4000`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`, `FRONTEND_URL`, and the LLM/API keys. Leave `MYSQL_SSL_CA` unset.
